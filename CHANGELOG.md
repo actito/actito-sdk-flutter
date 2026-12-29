@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Upcoming release
+
+#### Breaking changes
+
+- Remove CocoaPods support. The native iOS libraries are now only available through Swift Package Manager
+- Bump minimum Flutter version to 3.44
+
 ## 5.3.0
 
 - Add UIScene support

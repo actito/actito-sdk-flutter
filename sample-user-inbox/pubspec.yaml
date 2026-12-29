@@ -47,7 +47,7 @@ dependencies:
   actito_user_inbox:
     path: "../actito_user_inbox"
   http: ^1.2.0
-  auth0_flutter: 1.7.2
+  auth0_flutter: 3.2.0
 
 dev_dependencies:
   flutter_test:
@@ -72,8 +72,7 @@ dependency_overrides:
 # The following section is specific to Flutter.
 flutter:
   config:
-    enable-swift-package-manager: false
-    enable-uiscene-migration: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

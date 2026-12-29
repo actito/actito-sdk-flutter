@@ -110,10 +110,10 @@ bundle exec fastlane update_android_gradle_plugin version:7.4.2
 [bundle exec] fastlane update_sample_apps
 ```
 
-Updates the lockfile of each package, and sample apps iOS dependencies (SPM & Pods).
+Updates the lockfile of each package, and sample apps iOS dependencies.
 
 #### Options
-* `local`: Use local iOS SDK libs for sample app Pods and SPM dependencies.
+* `local`: Use local iOS SDK libs for sample app dependencies.
 
 #### Examples
 ```sh
