@@ -13,12 +13,14 @@ let package = Package(
         .library(name: "actito-push-ui", targets: ["actito_push_ui"])
     ],
     dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(url: "https://github.com/Actito/actito-sdk-ios.git", from: "5.3.0"),
     ],
     targets: [
         .target(
             name: "actito_push_ui",
             dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "ActitoKit", package: "actito-sdk-ios", condition: nil),
                 .product(name: "ActitoPushUIKit", package: "actito-sdk-ios", condition: nil),
             ],
