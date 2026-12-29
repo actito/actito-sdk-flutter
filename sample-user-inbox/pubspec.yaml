@@ -47,7 +47,7 @@ dependencies:
   actito_user_inbox:
     path: "../actito_user_inbox"
   http: ^1.2.0
-  auth0_flutter: 1.7.2
+  auth0_flutter: 3.2.0
 
 dev_dependencies:
   flutter_test:

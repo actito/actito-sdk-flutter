@@ -24,20 +24,20 @@ PODS:
     - Actito/ActitoKit (= 5.3.0)
     - Actito/ActitoUserInboxKit (= 5.3.0)
     - Flutter
-  - Auth0 (2.7.2):
-    - JWTDecode (~> 3.1)
-    - SimpleKeychain (~> 1.1)
-  - auth0_flutter (1.7.2):
-    - Auth0 (= 2.7.2)
+  - Auth0 (3.2.0):
+    - JWTDecode (= 4.0)
+    - SimpleKeychain (= 1.3.0)
+  - auth0_flutter (3.2.0):
+    - Auth0 (= 3.2.0)
     - Flutter
     - FlutterMacOS
-    - JWTDecode (= 3.1.0)
-    - SimpleKeychain (= 1.1.0)
+    - JWTDecode (= 4.0.0)
+    - SimpleKeychain (= 1.3.0)
   - Flutter (1.0.0)
-  - JWTDecode (3.1.0)
+  - JWTDecode (4.0.0)
   - permission_handler_apple (9.3.0):
     - Flutter
-  - SimpleKeychain (1.1.0)
+  - SimpleKeychain (1.3.0)
 
 DEPENDENCIES:
   - Actito/ActitoNotificationServiceExtensionKit (= 5.3.0)
@@ -78,12 +78,12 @@ SPEC CHECKSUMS:
   actito_push: b69bdf10da1f796fab2ba0b37275d8bd8b9e4ac8
   actito_push_ui: 7b9e7d204932d49bd97aeb31be48a65251ea2f76
   actito_user_inbox: 66d11f42a4bebe621bed4cfbeb2c755ab5a53bdf
-  Auth0: 28cb24cb19ebd51f0b07751f16d83b59f4019532
-  auth0_flutter: 7b99a56cc3aef5ca4e0a2a6f1f4e6c4e105dcc2d
+  Auth0: a46f78a751b6b77b533c22d4ede90d985cb6112c
+  auth0_flutter: c55b3605859b2b474a0137b4d8adeab729c5b560
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
-  JWTDecode: 3eaab1e06b6f4dcbdd6716aff09ba4c2104ca8b7
+  JWTDecode: a420459e8c73d7840cb6a6a7a1eb89c894d58499
   permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
-  SimpleKeychain: f8707c8e97b38c6a6e687b17732afc9bcef06439
+  SimpleKeychain: 9c0f3ca8458fed74e01db864d181c5cbe278603e
 
 PODFILE CHECKSUM: af672a34bcd68d01dcf4bd2d8b95717ebb1f8d36
 

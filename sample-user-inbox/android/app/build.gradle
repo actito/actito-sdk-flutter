@@ -43,7 +43,7 @@ android {
 
     defaultConfig {
         applicationId "re.notifica.sample.user.inbox.app"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 26
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
