@@ -2,30 +2,6 @@ require 'pathname'
 
 ACTITO_IOS_SDK_NAME = "actito-sdk-ios"
 ACTITO_IOS_SDK_URL = "https://github.com/Actito/actito-sdk-ios.git"
-ACTITO_IOS_SAMPLE_PODS = [
-  "Actito/ActitoKit",
-  "Actito/ActitoAssetsKit",
-  "Actito/ActitoGeoKit",
-  "Actito/ActitoInAppMessagingKit",
-  "Actito/ActitoInboxKit",
-  "Actito/ActitoLoyaltyKit",
-  "Actito/ActitoPushKit",
-  "Actito/ActitoPushUIKit",
-  "Actito/ActitoUserInboxKit",
-  "Actito/ActitoUtilitiesKit"
-]
-
-ACTITO_IOS_SAMPLE_USER_INBOX_PODS = [
-  "Actito/ActitoKit",
-  "Actito/ActitoPushKit",
-  "Actito/ActitoPushUIKit",
-  "Actito/ActitoUserInboxKit",
-  "Actito/ActitoUtilitiesKit"
-]
-
-ACTITO_IOS_SERVICE_EXTENSION_PODS = [
-  "Actito/ActitoNotificationServiceExtensionKit"
-]
 
 desc <<-DESC
 Updates the versions of the native libraries.
@@ -175,10 +151,10 @@ lane :update_android_gradle_plugin do |options|
 end
 
 desc <<-DESC
-Updates the lockfile of each package, and sample apps iOS dependencies (SPM & Pods).
+Updates the lockfile of each package, and sample apps iOS dependencies.
 
 #### Options
-* `local`: Use local iOS SDK libs for sample app Pods and SPM dependencies.
+* `local`: Use local iOS SDK libs for sample app dependencies.
 
 #### Examples
 ```sh
@@ -195,14 +171,11 @@ lane :update_sample_apps do |options|
   sample_apps = [
     {
       name: "Sample",
-      ios_path: "../sample/ios",
-      uses_spm: true
+      ios_path: "../sample/ios"
     },
     {
       name: "Sample User Inbox",
-      ios_path: "../sample-user-inbox/ios",
-      pods: ACTITO_IOS_SAMPLE_USER_INBOX_PODS,
-      uses_spm: false
+      ios_path: "../sample-user-inbox/ios"
     }
   ]
 
@@ -210,40 +183,8 @@ lane :update_sample_apps do |options|
   fetch_packages
 
   sample_apps.each do |sample_app|
-    UI.message("Updating #{sample_app[:name]} Pods and SPM.")
-    update_sample_app(sample_app, dependency_url, dependency_version, local_ios_sdk_path)
-  end
-end
-
-def update_sample_app(sample_app, dependency_url, dependency_version, local_ios_sdk_path = nil)
-  name = sample_app[:name]
-  ios_path = sample_app[:ios_path]
-  ios_project_path = File.join(ios_path, "Runner.xcodeproj")
-  podfile_path = File.join(ios_path, "Podfile")
-
-  if File.exist?(podfile_path)
-    if local_ios_sdk_path
-      unless sample_app[:uses_spm]
-        UI.message("Configuring #{name} Actito pods to use a local libs.")
-        update_pod_actito_dependencies_with_local_libs(ios_path, local_ios_sdk_path, sample_app[:pods])
-      end
-    else
-      unless sample_app[:uses_spm]
-        UI.message("Updating #{name} ActitoNotificationServiceExtensionKit pod.")
-        update_pod_notification_service_extension(ios_path, dependency_version)
-      end
-
-      UI.message("Updating #{name} Cocoapods repo.")
-      update_pod_repo(ios_path)
-    end
-
-    UI.message("Updating #{name} app pods.")
-    update_pods(ios_path, clean: !local_ios_sdk_path.nil? && !sample_app[:uses_spm])
-  else
-    UI.important("No Podfile found for #{ios_path}. Skipping Cocoapods steps.")
-  end
-
-  if sample_app[:uses_spm]
+    UI.message("Updating #{sample_app[:name]} SPM dependencies.")
+    ios_project_path = File.join(sample_app[:ios_path], "Runner.xcodeproj")
     update_project_spm_dependency(ios_project_path, dependency_url, dependency_version, local_ios_sdk_path)
   end
 end
@@ -301,19 +242,8 @@ def update_native_android_libraries(version)
 end
 
 def update_native_ios_libraries(version)
-  UI.message('Updating Flutter iOS podspec files.')
-  update_flutter_ios_podspec_files(version)
-
   UI.message('Updating Flutter iOS SPM files.')
   update_flutter_ios_spm_files(version)
-end
-
-def update_flutter_ios_podspec_files(version)
-  files = Dir['../actito*/ios/*.podspec']
-  regex = /actito_version = '.*'/
-  replacement = "actito_version = '#{version}'"
-
-  files.each { |file| update_file(file, regex, replacement) }
 end
 
 def update_flutter_ios_spm_files(version)
@@ -386,90 +316,6 @@ def fetch_packages
 
   directories.each do |directory|
     stream_shell_command("cd #{directory} && flutter pub get")
-  end
-end
-
-def update_pod_repo(ios_path)
-  stream_shell_command("cd #{ios_path} && pod repo update")
-end
-
-def update_pods(ios_path, clean: false)
-  command = clean ? "rm -rf build Pods Podfile.lock && pod install" : "pod update"
-  stream_shell_command("cd #{ios_path} && #{command}")
-end
-
-def update_pod_notification_service_extension(ios_path, version)
-  podfile = "#{ios_path}/Podfile"
-
-  regex = /
-    (pod\s+['"]Actito\/ActitoNotificationServiceExtensionKit['"]\s*,\s*['"])
-    ([^'"]+)
-    (['"])
-  /x
-
-  content = File.read(podfile)
-  match = content.match(regex)
-
-  unless match
-    UI.important("ActitoNotificationServiceExtensionKit pod not found in #{podfile}, skipping update.")
-    return
-  end
-
-  current_version = match[2]
-
-  if current_version == version
-    UI.message("ActitoNotificationServiceExtensionKit in #{podfile} already at version #{version}, skipping update.")
-    return
-  end
-
-  replacement = "\\1#{version}\\3"
-  update_file(podfile, regex, replacement)
-
-  UI.message("ActitoNotificationServiceExtensionKit updated from #{current_version} → #{version}")
-end
-
-def update_pod_actito_dependencies_with_local_libs(ios_path, local_ios_sdk_path, pods_list)
-  podfile = "#{ios_path}/Podfile"
-  local_podspec_path = File.join(local_ios_sdk_path, "Actito.local.podspec")
-  relative_path = relative_path_from_directory(ios_path, local_podspec_path)
-  content = File.read(podfile)
-
-  content = upsert_local_pods_in_target(
-    content,
-    "Runner",
-    pods_list,
-    relative_path
-  )
-
-  content = upsert_local_pods_in_target(
-    content,
-    "NotificationServiceExtension",
-    ACTITO_IOS_SERVICE_EXTENSION_PODS,
-    relative_path
-  )
-
-  File.open(podfile, 'w') { |file| file.puts content }
-end
-
-def upsert_local_pods_in_target(content, target_name, pod_names, local_path)
-  target_regex = /
-    (target\s+['"]#{Regexp.escape(target_name)}['"]\s+do\n)
-    (.*?)
-    (^end\b)
-  /mx
-
-  match = content.match(target_regex)
-
-  UI.user_error!("Target #{target_name} not found in Podfile.") unless match
-
-  pod_pattern = pod_names.map { |pod_name| Regexp.escape(pod_name) }.join('|')
-  body_without_existing_pods = match[2].gsub(/^[ \t]*pod\s+['"](?:#{pod_pattern})['"].*\n/, '')
-  local_pods = pod_names
-               .map { |pod_name| "  pod '#{pod_name}', :path => '#{local_path}'\n" }
-               .join
-
-  content.sub(target_regex) do
-    "#{match[1]}#{local_pods}#{body_without_existing_pods}#{match[3]}"
   end
 end
 
