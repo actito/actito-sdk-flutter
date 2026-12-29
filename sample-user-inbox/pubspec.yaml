@@ -72,7 +72,7 @@ dependency_overrides:
 # The following section is specific to Flutter.
 flutter:
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
     enable-uiscene-migration: false
 
   # The following line ensures that the Material Icons font is
